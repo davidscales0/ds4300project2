@@ -21,6 +21,6 @@ UNDP Human Devlopment Index: https://hdr.undp.org/data-center/documentation-and-
 3. Porting all data into S3 Bronze Layer
 4. Use spark to clean data and normalize certain date types and naming convections across the 3 sets
 5. Create a join key (3-letter country abbriviation) and the join the three tables
-6. Validate data and register wit Iceberg in AWS Glue
+6. Validate data and register with Iceberg in AWS Glue
 7. Use Athena and inquiry upon 3 SQL related questions
 8. Automate with docker compose
