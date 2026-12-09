@@ -1,0 +1,12 @@
+#From Project 1 requirements.txt and additional
+pytest==9.1.1
+pandas==3.0.6
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+seaborn==0.13.2
+jupyterlab==4.6.4
+psycopg[binary]==3.2.10 #Connection to Postgre 
+pymongo==4.20.2 #connection to Mongo
+requests==2.34.2 #API connection
+openpyxl==3.1.5 #Reading Excel files

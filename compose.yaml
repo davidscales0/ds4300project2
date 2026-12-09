@@ -1,0 +1,29 @@
+services:
+  app:
+    build: .
+    image: ds4300-project-02:latest
+    working_dir: /project
+    volumes:
+      - .:/project
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    depends_on:
+      - postgres
+      - mongo
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: project2
+      POSTGRES_PASSWORD: mike123
+      POSTGRES_DB: projectdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  postgres_data:
+  mongo_data:
