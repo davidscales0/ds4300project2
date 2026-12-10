@@ -9,6 +9,8 @@ services:
     depends_on:
       - postgres
       - mongo
+    env_file:
+      - .env
 
   postgres:
     image: postgres:16
