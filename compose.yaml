@@ -11,6 +11,7 @@ services:
       - mongo
     env_file:
       - .env
+    
 
   postgres:
     image: postgres:16
@@ -25,6 +26,12 @@ services:
     image: mongo:7
     volumes:
       - mongo_data:/data/db
+  floci:
+      image: floci/floci:latest
+      ports:
+      - "4566:4566"
+      volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
 volumes:
   postgres_data:

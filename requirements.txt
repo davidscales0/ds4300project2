@@ -11,3 +11,4 @@ pymongo==4.20.2 #connection to Mongo
 requests==2.34.2 #API connection
 openpyxl==3.1.5 #Reading Excel files
 jupysql==0.11.1 #SQL Jupter Notebook
+boto3 #AWS Kit for python
