@@ -22,6 +22,7 @@ for block in [0,100,200]:
     
     country_data.extend(response.json()["data"]["objects"])
 
+collection.delete_many({})
 collection.insert_many(country_data)
 print(collection.count_documents({}))
 

@@ -11,6 +11,13 @@ s3 = boto3.client("s3",endpoint_url="http://floci:4566",
     aws_access_key_id="test",
     aws_secret_access_key="test")
 
+# Create the bucket if it doesn't exist yet
+try:
+    s3.create_bucket(Bucket="project2-landing")
+except s3.exceptions.ClientError as e:
+    if e.response["Error"]["Code"] not in ("BucketAlreadyOwnedByYou", "BucketAlreadyExists"):
+        raise
+
 #To run medallion in terminal
 #docker compose run --rm app python scripts/medallion.py
 

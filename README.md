@@ -13,8 +13,11 @@ UNDP Human Devlopment Index: https://hdr.undp.org/data-center/documentation-and-
  -Join key is done on 3-digit coutry code 
  
 ## Business Questions Considered:
-1.How does the relationship between air pollution and human development differ between landlocked and coastal countries? or How does exposure to air pollution relate to life expectancy across different geographical regions?
-2. Does the number of languages within a nation impact its infrastructure and hunann development related to education and electricity access?
+1.How does the relationship between air pollution and human development differ between landlocked and coastal countries? 
+
+#or How does exposure to air pollution relate to life expectancy across different geographical regions?
+
+2. Does the number of languages within a nation impact its infrastructure and human development related to education and electricity access?
 
 # General Pipeline
 1. Pull in World bank and UNDP CSVs into a structured relational PostgreSQL database

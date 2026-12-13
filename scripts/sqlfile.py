@@ -24,9 +24,8 @@ UNDP_data = UNDP_data.rename(columns={"Unnamed: 0": "HDI_Rank", "Unnamed: 1": "A
 
 #Activating Postgres SQL and loading sets in Postgres
 postgres_engine = create_engine("postgresql+psycopg://project2:mike123@postgres:5432/projectdb")    
-world_bank_data.to_sql("world_bank", postgres_engine, index=False)
-UNDP_data.to_sql("undp", postgres_engine, index=False)
-
+world_bank_data.to_sql("world_bank", postgres_engine, index=False, if_exists="replace")
+UNDP_data.to_sql("undp", postgres_engine, index=False, if_exists="replace")
 
 #Run within docker and open in SQL
 #docker compose run --rm app python scripts/sqlfile.py

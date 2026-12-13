@@ -9,28 +9,66 @@ services:
     depends_on:
       - postgres
       - mongo
+      - floci
     env_file:
       - .env
-    
+
+  # Runs the whole pipeline end to end on `docker compose up`
+  pipeline:
+    build: .
+    image: ds4300-project-02:latest
+    working_dir: /project
+    volumes:
+      - .:/project
+    user: root
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      floci:
+        condition: service_started
+    command: python scripts/run_pipeline.py
+    restart: "no"
 
   postgres:
     image: postgres:16
+    attach: false
     environment:
       POSTGRES_USER: project2
       POSTGRES_PASSWORD: mike123
       POSTGRES_DB: projectdb
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U project2 -d projectdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   mongo:
     image: mongo:7
+    attach: false
     volumes:
       - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   floci:
-      image: floci/floci:latest
-      ports:
+    image: floci/floci:latest
+    platform: linux/amd64
+    attach: false
+    ports:
       - "4566:4566"
-      volumes:
+    environment:
+      FLOCI_SERVICES_ATHENA_ENABLED: "true"
+      FLOCI_SERVICES_GLUE_ENABLED: "true"
+    volumes:
       - /var/run/docker.sock:/var/run/docker.sock
 
 volumes:
