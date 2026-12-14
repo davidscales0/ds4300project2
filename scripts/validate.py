@@ -76,8 +76,7 @@ def latest_raw_path(dataset):
     return f"s3a://{BUCKET}/{prefixes[-1]}"
 
 
-md = []           # lines for the markdown report
-
+md = []          
 
 def out(line=""):
     print(line)
@@ -155,9 +154,6 @@ out("Differences in the child tables are rows belonging to countries with no cou
 out()
 
 
-# ---------------------------------------------------------------------------
-# 2. Join key checks
-# ---------------------------------------------------------------------------
 
 out("## 2. Join key checks (not null, unique where expected)")
 out()
@@ -209,10 +205,6 @@ if n_unknown:
 out()
 
 
-# ---------------------------------------------------------------------------
-# 3. Record traces
-# ---------------------------------------------------------------------------
-
 out("## 3. Record traces: source system -> curated tables")
 out()
 
@@ -234,7 +226,6 @@ for code in TRACE_CODES:
     out(f"### {code}")
     out()
 
-    # --- Source systems
     wb_src = pg_wb[pg_wb["Abbreviation"].astype(str).str.strip() == code]
     undp_src = pg_undp[pg_undp["Abbreviation"].astype(str).str.strip() == code]
     doc = mongo.find_one({"codes.alpha_3": code}, {"_id": 0})
@@ -243,18 +234,15 @@ for code in TRACE_CODES:
     undp_s = undp_src.iloc[0].to_dict() if len(undp_src) else {}
     doc = doc or {}
 
-    # --- Raw files in S3
     wb_r = first_row(raw_wb.filter(F.trim("Abbreviation") == code)) or {}
     undp_r = first_row(raw_undp.filter(F.trim("Abbreviation") == code)) or {}
     c_r = first_row(raw_countries.filter(F.col("codes.alpha_3") == code)) or {}
 
-    # --- Silver
     wb_c = first_row(silver_wb.filter(F.col("country_code") == code)) or {}
     undp_c = first_row(silver_undp.filter(F.col("country_code") == code)) or {}
     c_c = first_row(silver_c.filter(F.col("country_code") == code)) or {}
     n_lang_silver = silver_lang.filter(F.col("country_code") == code).count()
 
-    # --- Gold
     p = first_row(profile.filter(F.col("country_code") == code)) or {}
     geography = "Landlocked" if p.get("landlocked") else "Coastal"
     q1_row = first_row(q1.filter((F.col("region") == p.get("region")) &
@@ -306,10 +294,6 @@ out("Values should be identical from source to curated, apart from the intended 
     "and languages exploded into one row each.")
 out()
 
-
-# ---------------------------------------------------------------------------
-# Save report
-# ---------------------------------------------------------------------------
 
 overall = source_raw_ok and all_keys_ok
 out(f"## Overall result: **{'PASS' if overall else 'FAIL'}**")

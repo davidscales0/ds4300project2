@@ -14,8 +14,7 @@ SILVER = "lake.silver"
 s3 = boto3.client("s3", endpoint_url=S3_ENDPOINT, aws_access_key_id="test",
                   aws_secret_access_key="test", region_name="us-east-1")
 
-# Spark session setup - Iceberg catalog stored in S3 (floci),
-# plus the extra jars Spark needs to talk to Iceberg and S3
+# Spark session setup - Iceberg catalog stored in S3 (floci), plus the extra jars Spark needs to talk to Iceberg and S3
 spark = (
     SparkSession.builder.appName("silver")
     .config("spark.jars.packages",
@@ -43,8 +42,7 @@ spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {SILVER}")
 
 
 
-# finds the most recent raw/<dataset>/<date>/ folder so only the
-# latest load is cleaned (older loads aren't mixed in)
+# finds the most recent raw/<dataset>/<date>/ folder so only the latest load is cleaned (older loads aren't mixed in)
 def latest_raw_path(dataset):
     resp = s3.list_objects_v2(Bucket=BUCKET, Prefix=f"raw/{dataset}/", Delimiter="/")
     latest = sorted(p["Prefix"] for p in resp["CommonPrefixes"])[-1]
@@ -52,8 +50,7 @@ def latest_raw_path(dataset):
     return f"s3a://{BUCKET}/{latest}", load_date
 
 
-#  removes accents from names (Côte d'Ivoire -> Cote d'Ivoire) so the
-# same country is spelled the same way across datasets
+#  removes accents from names (Côte d'Ivoire -> Cote d'Ivoire) so the same country is spelled the same way across datasets
 @F.udf(T.StringType())
 def strip_accents(s):
     if s is None:
@@ -62,21 +59,18 @@ def strip_accents(s):
                    if not unicodedata.combining(c))
 
 
-# join key normalization - trim whitespace, upper case, empty -> null.
-# Leading zeros don't apply since the keys are ISO alpha-3 letter codes
+# join key normalization - trim whitespace, upper case, empty -> null. Leading zeros don't apply since the keys are ISO alpha-3 letter codes
 def norm_code(col):
     c = F.upper(F.trim(col))
     return F.when(c == "", None).otherwise(c)
 
 
-# normalized country name (no accents, lower case, single spaces),
-# kept as a backup way to match countries
+# normalized country name (no accents, lower case, single spaces), kept as a backup way to match countries
 def norm_name(col):
     return F.lower(F.trim(F.regexp_replace(strip_accents(col), r"\s+", " ")))
 
 
-# explicit numeric types; try_cast turns placeholders like '..' into
-# null instead of crashing
+# explicit numeric types; try_cast turns placeholders like '..' into null instead of crashing
 def to_double(col):
     return F.expr(f"try_cast(`{col}` AS DOUBLE)")
 
@@ -89,8 +83,7 @@ cleaning_report = {}
 
 
 # duplicate handling - remove rows with no join key, remove exact
-# duplicate rows, and FLAG (not remove) rows sharing a key with different
-# values. Counts go into the cleaning report
+# duplicate rows, and FLAG (not remove) rows sharing a key with different values. Counts go into the cleaning report
 def clean_duplicates(df, key, table):
     raw_rows = df.count()
     df = df.filter(F.col(key).isNotNull())
