@@ -1,4 +1,6 @@
-# Building an ETF Pipeline, With a Developmental Economics Focus
+# Building an ELT Pipeline, With a Developmental Economics Focus
+
+David Scales, Michael Ricardo
 
 ## Datasets Used:
 
@@ -7,6 +9,8 @@ World Bank WDI's: https://datatopics.worldbank.org/world-development-indicators/
  - Columns to use include Electricity access, Renewable Energy, Airpollution 
 Rest Countries API: https://restcountries.com/docs/countries
  - Fields pulled in: codes.alpha_3, names.common, region, landlocked, borders, memberships.oecd, languages, memberships.eu
+
+**Check .env example for API Key**
 
 UNDP Human Devlopment Index: https://hdr.undp.org/data-center/documentation-and-downloads
  -Using table 1 of the UNDP index featuring HDI metrics
