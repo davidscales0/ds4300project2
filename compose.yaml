@@ -13,7 +13,7 @@ services:
     env_file:
       - .env
 
-  # Runs the whole pipeline end to end on `docker compose up`
+  
   pipeline:
     build: .
     image: ds4300-project-02:latest

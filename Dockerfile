@@ -10,8 +10,6 @@ RUN useradd -m -u 1000 appuser
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    # Fixed string hashing so hash-table counters are identical on every run
-    # and every machine.
     PYTHONHASHSEED=0 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
