@@ -9,7 +9,7 @@ import psycopg
 world_bank_data = pd.read_csv("/project/data/World_Bank_Global_goals_promoting_sustainability.csv")
 world_bank_data = world_bank_data.iloc[3:268].reset_index(drop=True)
 
-#Renaming Cols
+#Renaming Cols to standerd form
 world_bank_data.columns = ["Abbreviation","Country","Drinking_Water_%","Sanitation_Services_%", "Electricity_Access_%", "Renewable_Energy_%",
     "Urban_Slums_%", "Air_Pollution_PM2.5", "Adjusted_Net_Savings_%", "Protected_Areas_%", "Intentional_Homicides","Internet_Access_%"]
 
@@ -27,7 +27,7 @@ postgres_engine = create_engine("postgresql+psycopg://project2:mike123@postgres:
 world_bank_data.to_sql("world_bank", postgres_engine, index=False, if_exists="replace")
 UNDP_data.to_sql("undp", postgres_engine, index=False, if_exists="replace")
 
-#Run within docker and open in SQL
+#Run within docker and open in SQL:
 #docker compose run --rm app python scripts/sqlfile.py
 #docker compose exec postgres psql -U project2 -d projectdb
 #run SELECT (*) FROM X to retrieve row count for each dataset
