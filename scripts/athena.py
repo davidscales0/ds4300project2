@@ -19,9 +19,6 @@ s3 = boto3.client("s3", **aws)
 glue = boto3.client("glue", **aws)
 
 
-# newer boto3 versions send Athena requests in a REST format that floci
-# doesn't understand, so Athena calls are sent in the older JSON format
-# that floci expects
 def athena(action, **params):
     request = AWSRequest(
         method="POST", url=S3_ENDPOINT + "/", data=json.dumps(params),
@@ -37,9 +34,7 @@ GOLD_TABLES = ["country_profile", "join_exceptions", "q1_pollution_by_geography"
                "q2_languages_development", "q2_language_correlations"]
 
 
-
-# Iceberg keeps a numbered metadata file for every version of a
-# table; version-hint.text says which one is current
+# current metadata definition
 def current_metadata(table):
     prefix = f"warehouse/gold/{table}/metadata/"
     hint = s3.get_object(Bucket=BUCKET, Key=prefix + "version-hint.text")
@@ -68,8 +63,7 @@ except glue.exceptions.AlreadyExistsException:
     pass
 
 # register each gold table as an Iceberg table pointing at its current
-# metadata file. If it's already registered, update it so Athena sees the
-# latest version written by gold.py
+# metadata file. If it's already registered, update it so Athena sees the latest version written by gold.py
 for table in GOLD_TABLES:
     metadata_location, metadata = current_metadata(table)
     table_input = {
@@ -89,8 +83,7 @@ for table in GOLD_TABLES:
 
 
 
-# the saved Athena queries; each one answers part of a business
-# question (describe each one briefly)
+# the saved Athena queries; each one answers part of a business question 
 QUERIES = {
     "q1_landlocked_vs_coastal": (
         "Business question 1: air pollution vs. human development, landlocked vs. coastal",

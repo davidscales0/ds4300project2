@@ -55,8 +55,7 @@ borders = spark.table(f"{SILVER}.country_borders")
 languages = spark.table(f"{SILVER}.country_languages")
 
 
-# build one list of every country code seen in any dataset, with a
-# true/false flag for which datasets it appears in
+# build one list of every country code seen in any dataset, with a true/false flag for which datasets it appears in
 def codes_in(df, flag):
     return df.select("country_code", "country_name").withColumn(flag, F.lit(True))
 
@@ -68,8 +67,7 @@ all_codes = (codes_in(countries, "in_rest_countries")
              .drop("wb_name")
              .na.fill(False, ["in_world_bank", "in_undp", "in_rest_countries"]))
 
-# World Bank groupings (World, income groups, regions) are not
-# countries, so they're matched by name
+# World Bank groupings (World, income groups, regions) are not countries, so they're matched by name
 AGGREGATES = (r"(?i)(income|world|\barea\b|countries|small states|ida |ibrd|"
               r"dividend|members|\(excluding|& |total|fragile|indebted|"
               r"least developed|sub-saharan|central europe|east asia|south asia|"
@@ -99,8 +97,7 @@ write_gold(join_exceptions, "join_exceptions")
 
 
 # inner join of all three datasets on country_code - one row per
-# country found in all three. Border and language counts come from the child
-# tables
+# country found in all three. Border and language counts come from the child tables
 border_counts = borders.groupBy("country_code").agg(F.count("*").alias("border_count"))
 language_counts = languages.groupBy("country_code").agg(
     F.count("*").alias("language_count"),
@@ -119,10 +116,6 @@ country_profile = (
 write_gold(country_profile, "country_profile")
 
 
-
-# restate business question 1, and explain that each row is a group
-# (region + landlocked/coastal) with averages and the correlation between
-# PM2.5 and HDI / life expectancy within that group
 q1_base = (country_profile
            .filter(F.col("air_pollution_pm25").isNotNull() & F.col("hdi").isNotNull())
            .withColumn("geography", F.when(F.col("landlocked"), "Landlocked").otherwise("Coastal")))
@@ -140,8 +133,7 @@ def q1_stats(grouped):
     )
 
 
-# stats by region + geography, plus "All regions" rows to compare
-# landlocked vs coastal overall
+# stats by region + geography, plus "All regions" rows to compare landlocked vs coastal overall
 q1 = (q1_stats(q1_base.groupBy("region", "geography"))
       .unionByName(q1_stats(q1_base.groupBy("geography")).withColumn("region", F.lit("All regions")))
       .withColumn("small_sample", F.col("country_count") < 5))
@@ -149,8 +141,6 @@ write_gold(q1, "q1_pollution_by_geography")
 
 
 
-# restate business question 2, and explain that countries are grouped
-# by their number of official languages (1, 2, 3, 4+)
 q2_base = (country_profile
            .filter(F.col("language_count") > 0)
            .withColumn("language_group",
@@ -165,8 +155,7 @@ q2_groups = q2_base.groupBy("language_group").agg(
     *[F.round(F.avg(m), 3).alias(f"avg_{m}") for m in Q2_METRICS])
 write_gold(q2_groups, "q2_languages_development")
 
-# correlation between number of languages and each metric across
-# all countries (-1 to 1, near 0 = no relationship)
+# correlation between number of languages and each metric across all countries (-1 to 1, near 0 = no relationship)
 q2_corr = spark.createDataFrame(
     [(m, round(q2_base.select(F.corr("language_count", m)).first()[0], 3)) for m in Q2_METRICS],
     "metric string, corr_with_language_count double")
