@@ -115,7 +115,8 @@ country_profile = (
 )
 write_gold(country_profile, "country_profile")
 
-
+# this answers business question one, with the idea that each row is a region and landlocked/coastal set
+# the accompanying metrics and correlations answer the question by comparing groups 
 q1_base = (country_profile
            .filter(F.col("air_pollution_pm25").isNotNull() & F.col("hdi").isNotNull())
            .withColumn("geography", F.when(F.col("landlocked"), "Landlocked").otherwise("Coastal")))
@@ -140,7 +141,8 @@ q1 = (q1_stats(q1_base.groupBy("region", "geography"))
 write_gold(q1, "q1_pollution_by_geography")
 
 
-
+# this answers business question two, with the idea that countries are grouped by language group. 
+# with each row representing a language group, this can again compare the other present metrics to answer the question.
 q2_base = (country_profile
            .filter(F.col("language_count") > 0)
            .withColumn("language_group",

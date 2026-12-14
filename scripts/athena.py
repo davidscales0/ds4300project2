@@ -34,7 +34,7 @@ GOLD_TABLES = ["country_profile", "join_exceptions", "q1_pollution_by_geography"
                "q2_languages_development", "q2_language_correlations"]
 
 
-# current metadata definition
+# current metadata
 def current_metadata(table):
     prefix = f"warehouse/gold/{table}/metadata/"
     hint = s3.get_object(Bucket=BUCKET, Key=prefix + "version-hint.text")
@@ -83,7 +83,12 @@ for table in GOLD_TABLES:
 
 
 
-# the saved Athena queries; each one answers part of a business question 
+# the saved Athena queries; each one answers part of a business question:
+# first query: assesses the first question, selects the relevant values from pollution by geo
+# and orders by geo
+# second query: similar to first query, but with a regional focus and presenting correlations
+# third query: meant for assessing the second question, and presents developmental metrics grouped by language
+# fourth query: similar to second query, presents correlations between lang and development indicators 
 QUERIES = {
     "q1_landlocked_vs_coastal": (
         "Business question 1: air pollution vs. human development, landlocked vs. coastal",
@@ -93,7 +98,7 @@ QUERIES = {
         FROM q1_pollution_by_geography
         WHERE region = 'All regions'
         ORDER BY geography
-        """),
+        """), 
     "q1_by_region": (
         "Business question 1: air pollution vs. human development by region and geography",
         """
