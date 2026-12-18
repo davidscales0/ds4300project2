@@ -82,7 +82,7 @@ for table in GOLD_TABLES:
     print(f"Registered {DATABASE}.{table}")
 
 
-
+#test
 # the saved Athena queries; each one answers part of a business question:
 # first query: assesses the first question, selects the relevant values from pollution by geo
 # and orders by geo
